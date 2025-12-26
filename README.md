@@ -14,5 +14,5 @@
 ```
 bundle install
 
-bundle install rackup
+bundle install puma
 ```
