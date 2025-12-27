@@ -3,6 +3,7 @@
 source 'https://rubygems.org'
 
 gem 'json'
+gem 'line-bot-api'
 gem 'puma'
 gem 'rack-contrib'
 gem 'sinatra'
