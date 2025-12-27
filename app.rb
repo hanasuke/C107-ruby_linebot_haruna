@@ -9,11 +9,11 @@ class BotHaruna < Sinatra::Base
   set :json_encoder, JSON
   set :host_authorization, { permitted_hosts: [] }
 
-    helpers do
-      def get_user_profile(user_id)
-        @line_client.get_profile(user_id: user_id)
-      end
+  helpers do
+    def get_user_profile(user_id)
+      @line_client.get_profile(user_id: user_id)
     end
+  end
 
 
   def initialize
