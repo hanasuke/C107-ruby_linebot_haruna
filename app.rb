@@ -57,6 +57,21 @@ class BotHaruna < Sinatra::Base
             ]
           )
           @line_client.reply_message(reply_message_request: reply)
+
+        when Line::Bot::V2::Webhook::StickerMessageContent
+          reply = Line::Bot::V2::MessagingApi::ReplyMessageRequest.new(
+            reply_token: event.reply_token,
+            messages: [
+              Line::Bot::V2::MessagingApi::TextMessage.new(
+                text: "スタンプありがとう!"
+              ),
+              Line::Bot::V2::MessagingApi::StickerMessage.new(
+                package_id: 6325,
+                sticker_id: Random.rand(10979904..10979927)
+              )
+            ]
+          )
+          @line_client.reply_message(reply_message_request: reply)
         end
       end
     end
