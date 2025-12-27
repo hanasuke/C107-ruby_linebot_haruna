@@ -33,7 +33,23 @@ class BotHaruna < Sinatra::Base
       halt 400
     end
 
-    p events
+    events.each do |event|
+      case event
+      when Line::Bot::V2::Webhook::MessageEvent
+        case event.message
+        when Line::Bot::V2::Webhook::TextMessageContent
+          reply = Line::Bot::V2::MessagingApi::ReplyMessageRequest.new(
+            reply_token: event.reply_token,
+            messages: [
+              Line::Bot::V2::MessagingApi::TextMessage.new(
+                text: event.message.text
+              )
+            ]
+          )
+          @line_client.reply_message(reply_message_request: reply)
+        end
+      end
+    end
     return 200
   end
 end
