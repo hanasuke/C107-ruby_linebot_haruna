@@ -5,8 +5,15 @@ require 'sinatra/json'
 require 'line-bot-api'
 
 class BotHaruna < Sinatra::Base
+  register Sinatra::Reloader
   set :json_encoder, JSON
   set :host_authorization, { permitted_hosts: [] }
+
+    helpers do
+      def get_user_profile(user_id)
+        @line_client.get_profile(user_id: user_id)
+      end
+    end
 
 
   def initialize
@@ -38,11 +45,14 @@ class BotHaruna < Sinatra::Base
       when Line::Bot::V2::Webhook::MessageEvent
         case event.message
         when Line::Bot::V2::Webhook::TextMessageContent
+          user_id = event.source.user_id
+          user_profile = get_user_profile(user_id)
+
           reply = Line::Bot::V2::MessagingApi::ReplyMessageRequest.new(
             reply_token: event.reply_token,
             messages: [
               Line::Bot::V2::MessagingApi::TextMessage.new(
-                text: event.message.text
+                text: "#{user_profile.display_name}さんは「#{event.message.text}」といいました"
               )
             ]
           )
