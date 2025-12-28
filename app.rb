@@ -44,6 +44,8 @@ class BotHaruna < Sinatra::Base
       case event.source
       when Line::Bot::V2::Webhook::UserSource
         personal_chat_handler(event)
+      when Line::Bot::V2::Webhook::GroupSource
+        group_chat_handler(event)
       end
     end
     return 200
@@ -91,6 +93,35 @@ class BotHaruna < Sinatra::Base
             sticker_id: Random.rand(10979904..10979927)
           )
         ]
+      )
+      @line_client.reply_message(reply_message_request: reply)
+    end
+  end
+
+  def group_chat_handler(event)
+    case event
+    when Line::Bot::V2::Webhook::MemberJoinedEvent
+      joined_member_names = event.joined.members.map do |member|
+        get_user_profile(member.user_id).display_name
+      end
+
+      welcome_messages = joined_member_names.map do |name|
+        {
+          type: "textV2",
+          text: "LINEをやってる {clap} #{name}!",
+          substitution: {
+            clap: {
+              type: "emoji",
+              product_id: "5ac22a8c031a6752fb806d66",
+              emoji_id: "072"
+            }
+          }
+        }
+      end
+
+      reply = Line::Bot::V2::MessagingApi::ReplyMessageRequest.new(
+        reply_token: event.reply_token,
+        messages: welcome_messages
       )
       @line_client.reply_message(reply_message_request: reply)
     end
