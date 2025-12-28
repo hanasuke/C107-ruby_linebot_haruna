@@ -41,40 +41,58 @@ class BotHaruna < Sinatra::Base
     end
 
     events.each do |event|
-      case event
-      when Line::Bot::V2::Webhook::MessageEvent
-        case event.message
-        when Line::Bot::V2::Webhook::TextMessageContent
-          user_id = event.source.user_id
-          user_profile = get_user_profile(user_id)
-
-          reply = Line::Bot::V2::MessagingApi::ReplyMessageRequest.new(
-            reply_token: event.reply_token,
-            messages: [
-              Line::Bot::V2::MessagingApi::TextMessage.new(
-                text: "#{user_profile.display_name}さんは「#{event.message.text}」といいました"
-              )
-            ]
-          )
-          @line_client.reply_message(reply_message_request: reply)
-
-        when Line::Bot::V2::Webhook::StickerMessageContent
-          reply = Line::Bot::V2::MessagingApi::ReplyMessageRequest.new(
-            reply_token: event.reply_token,
-            messages: [
-              Line::Bot::V2::MessagingApi::TextMessage.new(
-                text: "スタンプありがとう!"
-              ),
-              Line::Bot::V2::MessagingApi::StickerMessage.new(
-                package_id: 6325,
-                sticker_id: Random.rand(10979904..10979927)
-              )
-            ]
-          )
-          @line_client.reply_message(reply_message_request: reply)
-        end
+      case event.source
+      when Line::Bot::V2::Webhook::UserSource
+        personal_chat_handler(event)
       end
     end
     return 200
+  end
+
+  def personal_chat_handler(event)
+    case event.message
+    when Line::Bot::V2::Webhook::TextMessageContent
+      user_id = event.source.user_id
+      user_profile = get_user_profile(user_id)
+
+      # mark as read
+      @line_client.mark_messages_as_read_by_token(
+        mark_messages_as_read_by_token_request: Line::Bot::V2::MessagingApi::MarkMessagesAsReadByTokenRequest.new(
+          mark_as_read_token: event.message.mark_as_read_token
+        )
+      )
+
+      reply = Line::Bot::V2::MessagingApi::ReplyMessageRequest.new(
+        reply_token: event.reply_token,
+        messages: [
+          Line::Bot::V2::MessagingApi::TextMessage.new(
+              text: "#{user_profile.display_name}さんは「#{event.message.text}」といいました"
+            )
+          ]
+        )
+        @line_client.reply_message(reply_message_request: reply)
+
+    when Line::Bot::V2::Webhook::StickerMessageContent
+      # mark as read
+      @line_client.mark_messages_as_read_by_token(
+        mark_messages_as_read_by_token_request: Line::Bot::V2::MessagingApi::MarkMessagesAsReadByTokenRequest.new(
+          mark_as_read_token: event.message.mark_as_read_token
+        )
+      )
+
+      reply = Line::Bot::V2::MessagingApi::ReplyMessageRequest.new(
+        reply_token: event.reply_token,
+        messages: [
+          Line::Bot::V2::MessagingApi::TextMessage.new(
+            text: "スタンプありがとう!"
+          ),
+          Line::Bot::V2::MessagingApi::StickerMessage.new(
+            package_id: 6325,
+            sticker_id: Random.rand(10979904..10979927)
+          )
+        ]
+      )
+      @line_client.reply_message(reply_message_request: reply)
+    end
   end
 end
